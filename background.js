@@ -26,7 +26,7 @@ async function initBadgeFromExistingTabs() {
       updateBadgeText(targetTab.title);
     }
   } else {
-    chrome.action.setBadgeText({ text: "" });
+    setBadge("?");
   }
 }
 
