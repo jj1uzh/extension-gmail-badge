@@ -1,6 +1,10 @@
-function setBadge(text, backgroundColor) {
+const ICONS_RED = { 16: "icons/16-red.png", 48: "icons/48-red.png", 128: "icons/128-red.png" };
+const ICONS_BLACK = { 16: "icons/16-black.png", 48: "icons/48-black.png", 128: "icons/128-black.png" };
+
+function setBadge(text, backgroundColor, hasUnread) {
   chrome.action.setBadgeText({ text });
   chrome.action.setBadgeBackgroundColor({ color: backgroundColor || '#000000' });
+  chrome.action.setIcon({ path: hasUnread ? ICONS_RED : ICONS_BLACK });
 }
 
 function updateBadgeText(title) {
@@ -8,12 +12,12 @@ function updateBadgeText(title) {
   try {
     if (match && match[1]) {
       const unreadCount = match[1];
-      setBadge(unreadCount, "#D85140");
+      setBadge(unreadCount, "#D85140", true);
     } else {
-      setBadge("");
+      setBadge("", null, false);
     }
   } catch (e) {
-    setBadge("!", "#f33");
+    setBadge("!", "#f33", false);
     throw e;
   }
 }
@@ -26,7 +30,7 @@ async function initBadgeFromExistingTabs() {
       updateBadgeText(targetTab.title);
     }
   } else {
-    setBadge("?");
+    setBadge("?", null, false);
   }
 }
 
@@ -44,7 +48,7 @@ chrome.tabs.onUpdated.addListener((_tabId, changeInfo, tab) => {
       updateBadgeText(changeInfo.title);
     }
   } catch (e) {
-    setBadge("!", "#f33");
+    setBadge("!", "#f33", false);
     throw e;
   }
 });
